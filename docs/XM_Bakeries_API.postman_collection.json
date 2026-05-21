@@ -1,0 +1,188 @@
+{
+  "info": {
+    "name": "XM Bakeries API",
+    "description": "Complete API test collection for XM Bakeries Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "http://localhost:3000/api/v1" },
+    { "key": "TOKEN", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Uwimana\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"Password@1\",\n  \"phone\": \"+250780123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [{ "listen": "test", "script": { "exec": ["const j=pm.response.json(); if(j.data&&j.data.token) pm.collectionVariables.set('TOKEN', j.data.token);"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@xmbakeries.com\",\n  \"password\": \"Admin@1234\"\n}" }
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🥖 Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/products" }
+        },
+        {
+          "name": "Search Products (filter + sort)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/products?q=bread&min_price=500&max_price=5000&sort_by=price&order=asc",
+              "query": [
+                { "key": "q", "value": "bread" },
+                { "key": "min_price", "value": "500" },
+                { "key": "max_price", "value": "5000" },
+                { "key": "sort_by", "value": "price" },
+                { "key": "order", "value": "asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/products",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"White Bread Loaf\",\n  \"description\": \"Soft white bread baked fresh daily\",\n  \"price\": 1500,\n  \"category_id\": 1,\n  \"quantity\": 100,\n  \"unit\": \"loaves\",\n  \"reorder_level\": 20\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Low Stock Products",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/products/low-stock",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Orders",
+      "item": [
+        {
+          "name": "Place Order",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/orders",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 5 },\n    { \"product_id\": 2, \"quantity\": 2 }\n  ],\n  \"delivery_address\": \"Nyarugenge, Kigali\",\n  \"notes\": \"Please deliver before noon\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/orders",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/orders/1/status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\",\n  \"location\": \"XM Bakeries - Gitega Sector\",\n  \"notes\": \"Order confirmed and being prepared\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Reports",
+      "item": [
+        {
+          "name": "Sales Report (This Month)",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/reports/sales?group_by=day",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Inventory Report",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/reports/inventory",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏪 Inventory",
+      "item": [
+        {
+          "name": "Get Inventory Overview",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/inventory",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Adjust Inventory",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/inventory/1/adjust",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity_delta\": 50,\n  \"change_type\": \"purchase\",\n  \"note\": \"New batch of flour received\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
